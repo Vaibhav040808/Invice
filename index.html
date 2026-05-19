@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="app-header">
+            <div>
+                <span class="eyebrow">Billing dashboard</span>
+                <h1>Invoice Generator</h1>
+                <p>Create polished invoices with live totals and a print-ready preview.</p>
+            </div>
+            <div class="header-actions">
+                <div class="theme-switch form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="themeToggle">
+                    <label class="form-check-label" for="themeToggle">Dark mode</label>
+                </div>
+                <button class="btn btn-glass" type="button" data-bs-toggle="modal" data-bs-target="#previewModal">
+                    Preview
+                </button>
+            </div>
+        </header>
+
+        <main class="row g-4 align-items-start">
+            <section class="col-12 col-xl-7">
+                <form id="invoiceForm" novalidate>
+                    <div class="card dashboard-card reveal">
+                        <div class="card-header">
+                            <div>
+                                <span class="section-kicker">From</span>
+                                <h2>Company Details</h2>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="companyName">Company Name</label>
+                                    <input class="form-control required-field" id="companyName" type="text" placeholder="Acme Studio">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="companyPhone">Phone Number</label>
+                                    <input class="form-control required-field" id="companyPhone" type="tel" placeholder="+91 98765 43210">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="companyEmail">Email</label>
+                                    <input class="form-control required-field" id="companyEmail" type="email" placeholder="billing@company.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="invoiceNumber">Invoice Number</label>
+                                    <input class="form-control required-field" id="invoiceNumber" type="text" placeholder="INV-2026-001">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="companyAddress">Address</label>
+                                    <textarea class="form-control required-field" id="companyAddress" rows="2" placeholder="Office address"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card dashboard-card reveal">
+                        <div class="card-header">
+                            <div>
+                                <span class="section-kicker">Bill to</span>
+                                <h2>Customer Details</h2>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="customerName">Customer Name</label>
+                                    <input class="form-control required-field" id="customerName" type="text" placeholder="Client name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="invoiceDate">Invoice Date</label>
+                                    <input class="form-control required-field" id="invoiceDate" type="date">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="customerAddress">Address</label>
+                                    <textarea class="form-control required-field" id="customerAddress" rows="2" placeholder="Customer billing address"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card dashboard-card reveal">
+                        <div class="card-header table-card-header">
+                            <div>
+                                <span class="section-kicker">Items</span>
+                                <h2>Product Table</h2>
+                            </div>
+                            <button class="btn btn-primary animated-btn" id="addRowBtn" type="button">
+                                Add Product
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table align-middle product-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product Name</th>
+                                            <th class="qty-col">Qty</th>
+                                            <th class="price-col">Price</th>
+                                            <th class="total-col">Total</th>
+                                            <th class="action-col">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="productTableBody"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="row g-3 totals-inputs">
+                                <div class="col-sm-6 col-lg-4">
+                                    <label class="form-label" for="taxRate">Tax (%)</label>
+                                    <input class="form-control" id="taxRate" type="number" min="0" step="0.01" value="18">
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label class="form-label" for="discount">Discount</label>
+                                    <input class="form-control" id="discount" type="number" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="final-amount-card">
+                                        <div>
+                                            <span>Final Amount</span>
+                                        </div>
+                                        <strong id="floatingGrandTotal">Rs 0.00</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card dashboard-card actions-card reveal">
+                        <div class="card-body">
+                            <button class="btn btn-success animated-btn" id="generateBtn" type="submit">Generate Invoice</button>
+                            <button class="btn btn-outline-primary animated-btn" id="printBtn" type="button">Print Invoice</button>
+                            <button class="btn btn-outline-secondary animated-btn" id="downloadBtn" type="button">Download PDF</button>
+                            <button class="btn btn-outline-danger animated-btn" type="button" data-bs-toggle="modal" data-bs-target="#clearModal">Clear Form</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="col-12 col-xl-5">
+                <div class="preview-sticky reveal">
+                    <div class="preview-toolbar">
+                        <div>
+                            <span class="section-kicker">Live Preview</span>
+                            <h2>Professional Invoice</h2>
+                        </div>
+                        <span class="status-pill" id="draftStatus">Live preview</span>
+                    </div>
+                    <div id="invoicePreview" class="invoice-preview"></div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title fs-5" id="previewModalLabel">Invoice Preview</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalInvoicePreview" class="invoice-preview modal-preview"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="modalPrintBtn">Print</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="clearModal" tabindex="-1" aria-labelledby="clearModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title fs-5" id="clearModalLabel">Clear invoice draft?</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    This will remove all company, customer, and product details from this browser.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmClearBtn" data-bs-dismiss="modal">Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="appToast" class="toast align-items-center border-0" role="status" aria-live="polite" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastMessage">Ready</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
